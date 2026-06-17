@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oyindamola's Sanctuary | The Next Chapter</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="A private, restricted space containing personal memories and milestones. Crafted for Oyindamola's future self.">
+    <meta name="robots" content="noindex, nofollow">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS (Reusing existing design tokens) -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Private Page Styles -->
+    <style>
+        .sanctuary-header {
+            margin-bottom: 40px;
+        }
+        
+        .unlocked-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(82, 183, 136, 0.12);
+            border: 1px solid rgba(82, 183, 136, 0.3);
+            padding: 6px 14px;
+            border-radius: 100px;
+            margin-bottom: 25px;
+            z-index: 1;
+            position: relative;
+        }
+        
+        .unlocked-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #52b788;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #52b788;
+            animation: pulseBadge 1.5s infinite ease-in-out;
+        }
+        
+        .unlocked-text {
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #52b788;
+        }
+        
+        .secret-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 40px 0;
+            text-align: left;
+        }
+        
+        .secret-card {
+            background: rgba(37, 49, 58, 0.45);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 30px 25px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .secret-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 0%, rgba(79, 117, 139, 0.15) 0%, rgba(0,0,0,0) 70%);
+            opacity: 0;
+            transition: var(--transition-smooth);
+            pointer-events: none;
+        }
+        
+        .secret-card:hover {
+            transform: translateY(-5px);
+            background: rgba(37, 49, 58, 0.65);
+            border-color: var(--purple-primary);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 15px rgba(79, 117, 139, 0.2);
+        }
+        
+        .secret-card:hover::before {
+            opacity: 1;
+        }
+        
+        .secret-icon {
+            font-size: 2rem;
+            width: 56px;
+            height: 56px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+        
+        .secret-card:hover .secret-icon {
+            transform: scale(1.1) rotate(5deg);
+            background: rgba(79, 117, 139, 0.15);
+            border-color: rgba(79, 117, 139, 0.4);
+            box-shadow: 0 0 20px var(--purple-glow);
+        }
+        
+        .secret-title {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            color: #ffffff;
+            letter-spacing: 0.02em;
+            transition: var(--transition-quick);
+        }
+        
+        .secret-card:hover .secret-title {
+            color: var(--gold-text);
+        }
+        
+        .secret-prompt {
+            font-size: 0.85rem;
+            color: var(--purple-text);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: auto;
+        }
+        
+        .secret-prompt svg {
+            width: 14px;
+            height: 14px;
+            transition: transform 0.3s ease;
+        }
+        
+        .secret-card:hover .secret-prompt svg {
+            transform: translateX(3px);
+        }
+        
+        /* Message Reveal Box */
+        .reveal-container {
+            min-height: 120px;
+            background: rgba(28, 37, 44, 0.65);
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 25px;
+            margin: 30px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+        }
+        
+        .reveal-container.active {
+            border: 1px solid rgba(148, 167, 181, 0.3);
+            background: rgba(148, 167, 181, 0.03);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 15px rgba(148, 167, 181, 0.08);
+        }
+        
+        .reveal-placeholder {
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition-smooth);
+        }
+        
+        .reveal-content {
+            opacity: 0;
+            transform: translateY(10px);
+            display: none;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            font-weight: 300;
+            text-align: center;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        
+        .reveal-content.show {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+        
+        .reveal-title-tag {
+            font-family: var(--font-serif);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--gold-text);
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .pulse-lock-icon {
+            width: 32px;
+            height: 32px;
+            color: var(--purple-text);
+            animation: floatLock 3s infinite ease-in-out;
+        }
+        
+        @keyframes floatLock {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+            
+        /* Mobile styling for subpage */
+        @media (max-width: 768px) {
+            .secret-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .secret-card {
+                padding: 20px;
+            }
+            
+            .reveal-container {
+                min-height: 160px;
+                padding: 20px;
+            }
+        }
+
+        /* Surprise Video Modal styling */
+        .video-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(28, 37, 44, 0.9);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        
+        .video-modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .video-modal-card {
+            background: rgba(37, 49, 58, 0.85);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 30px;
+            width: 90%;
+            max-width: 800px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(79, 117, 139, 0.25);
+            position: relative;
+            transform: translateY(30px) scale(0.95);
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            text-align: center;
+        }
+        
+        .video-modal-overlay.active .video-modal-card {
+            transform: translateY(0) scale(1);
+        }
+        
+        .video-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: var(--transition-quick);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            z-index: 10;
+        }
+        
+        .video-modal-close:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .video-modal-header {
+            margin-bottom: 20px;
+        }
+        
+        .video-modal-header h3 {
+            font-family: var(--font-serif);
+            font-size: 1.6rem;
+            color: #ffffff;
+            margin-bottom: 5px;
+            letter-spacing: 0.05em;
+        }
+        
+        .video-modal-header p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+        
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            height: 0;
+            overflow: hidden;
+            border-radius: 16px;
+            border: 1px solid var(--border-glass);
+            background: #000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        .video-wrapper video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body style="opacity: 0; transition: opacity 0.8s ease;">
+
+    <!-- Interactive Particle Background -->
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Glowing Background Orbs -->
+    <div class="glow-orb orb-purple" id="orb-1"></div>
+    <div class="glow-orb orb-gold" id="orb-2"></div>
+    <div class="glow-orb orb-navy" id="orb-3"></div>
+
+    <!-- Immersive Audio Experience Floating Toggle -->
+    <button class="audio-toggle" id="audio-toggle" aria-label="Toggle ambient experience music">
+        <span class="audio-icon-container">
+            <svg class="audio-icon play-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="audio-icon mute-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="22" y1="9" x2="16" y2="15"></line>
+                <line x1="16" y1="9" x2="22" y2="15"></line>
+            </svg>
+        </span>
+        <span class="audio-text">Soundscape Off</span>
+    </button>
+
+    <!-- Scroll Indicator -->
+    <div class="scroll-progress-bar" id="scroll-progress"></div>
+
+    <!-- Main Container -->
+    <main class="app-container">
+        <section class="section" style="padding-top: 100px;">
+            <div class="glass-card fade-in active">
+                
+                <div class="card-glow-overlay"></div>
+
+                <div class="sanctuary-header">
+                    <div class="unlocked-badge">
+                        <span class="unlocked-dot"></span>
+                        <span class="unlocked-text">Chapter Unlocked</span>
+                    </div>
+
+                    <h1 class="main-title">
+                        <span class="title-top">Welcome To The</span>
+                        <span class="title-highlight">Inner Sanctuary</span>
+                    </h1>
+                    
+                    <p class="narrative-text" style="font-size: 1.05rem; max-width: 620px; margin: 20px auto 0;">
+                        "The future belongs to those who prepare for it today. This space is carved out as a digital vault for Oyindamola's next great chapter."
+                    </p>
+                </div>
+
+                <!-- Interactive Secret Grid -->
+                <div class="secret-grid">
+                    
+                    <!-- Ambition & Drive -->
+                    <div class="secret-card" data-secret="ambition">
+                        <div class="secret-icon">🚀</div>
+                        <h4 class="secret-title">Visions & Ambitions</h4>
+                        <p class="section-subtext" style="margin: 0; font-size: 0.85rem; line-height: 1.4;">Unlock insights regarding dreams and financial drive.</p>
+                        <span class="secret-prompt">
+                            Open Vault 
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7"></path>
+                            </svg>
+                        </span>
+                    </div>
+
+                    <!-- Creations -->
+                    <div class="secret-card" data-secret="creation">
+                        <div class="secret-icon">🎬</div>
+                        <h4 class="secret-title">Creations & Legacy</h4>
+                        <p class="section-subtext" style="margin: 0; font-size: 0.85rem; line-height: 1.4;">Reveal details about creative journaling and daily logs.</p>
+                        <span class="secret-prompt">
+                            Open Vault
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7"></path>
+                            </svg>
+                        </span>
+                    </div>
+
+                    <!-- Evolution -->
+                    <div class="secret-card" data-secret="evolution">
+                        <div class="secret-icon">🌱</div>
+                        <h4 class="secret-title">Growth & Evolution</h4>
+                        <p class="section-subtext" style="margin: 0; font-size: 0.85rem; line-height: 1.4;">Uncover wisdom about constant learning and timeline.</p>
+                        <span class="secret-prompt">
+                            Open Vault
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 12h14M12 5l7 7-7 7"></path>
+                            </svg>
+                        </span>
+                    </div>
+
+                </div>
+
+                <!-- Interactive Message Reveal Area -->
+                <div class="reveal-container" id="reveal-container">
+                    <div class="reveal-placeholder" id="reveal-placeholder">
+                        <svg class="pulse-lock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Select a vault above to unlock its secret chapter.</span>
+                    </div>
+                    
+                    <div class="reveal-content" id="reveal-ambition">
+                        <span class="reveal-title-tag">Vault 01 // Ambition & Wealth</span>
+                        "Never apologize for your expensive dreams or your appreciation for resources. Navigating to the heights requires seeing the peak clearly before anyone else does. Keep building, keep planning, and ensure that Future Oyindamola is indeed richer than Current Oyindamola. Your drive is your superpower."
+                    </div>
+
+                    <div class="reveal-content" id="reveal-creation">
+                        <span class="reveal-title-tag">Vault 02 // Creative Legacy</span>
+                        "The videos you shoot, the stories you write, and the creative content you share are all building blocks of a rich digital footprint. You are the architect of your own history. Whether you are recording daily milestones, editing clips, or just capturing raw moments, every single frame is part of your story. Document it fiercely."
+                    </div>
+
+                    <div class="reveal-content" id="reveal-evolution">
+                        <span class="reveal-title-tag">Vault 03 // Constant Evolution</span>
+                        "Evolving through life means accepting that you don't need to have every answer today. You are living this experience one chapter at a time. Every challenge, every reset, and every small win is refining you. Trust the timeline, stay curious, and keep stepping forward."
+                    </div>
+                </div>
+
+                <!-- Surprise Video Button -->
+                <div class="cta-container" style="margin-top: 25px; margin-bottom: 0;">
+                    <button class="cta-button btn-purple" id="surprise-btn" aria-label="Open special surprise video">
+                        <span class="btn-shine"></span>
+                        <span class="btn-content">
+                            <span class="sparkle">🎁</span>
+                            <span>A Special Surprise</span>
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Action Button to return -->
+                <div class="cta-container" style="margin-top: 20px; margin-bottom: 10px;">
+                    <a href="index.html" class="cta-button btn-gold" id="return-btn">
+                        <span class="btn-shine"></span>
+                        <span class="btn-content">
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(180deg);">
+                                <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"></path>
+                                <path d="M7 12H17"></path>
+                                <path d="M12 7L17 12L12 17"></path>
+                            </svg>
+                            Return to Countdown
+                        </span>
+                    </a>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Copyright -->
+    <footer class="footer-minimal">
+        <p>&copy; 2026. Before The Next Chapter. Crafted with mystery and anticipation.</p>
+    </footer>
+
+    <!-- Reusing the script engine for particles, ambient music, parallax, etc -->
+    <script src="script.js"></script>
+    
+    <!-- Private Sanctuary Interactions -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Fade in page smoothly
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+            
+            // Interactive Vault Reveal System
+            const cards = document.querySelectorAll('.secret-card');
+            const container = document.getElementById('reveal-container');
+            const placeholder = document.getElementById('reveal-placeholder');
+            const reveals = document.querySelectorAll('.reveal-content');
+
+            cards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const secretId = card.getAttribute('data-secret');
+                    
+                    // Toggle active styles on card
+                    cards.forEach(c => c.style.borderColor = 'var(--border-glass)');
+                    card.style.borderColor = 'var(--gold-primary)';
+                    
+                    // Activate container style
+                    container.classList.add('active');
+                    placeholder.style.display = 'none';
+                    
+                    // Play a soft click sound/synth tone using Web Audio API
+                    playTapChime();
+                    
+                    // Show corresponding content
+                    reveals.forEach(r => {
+                        r.classList.remove('show');
+                        r.style.display = 'none';
+                    });
+                    
+                    const activeReveal = document.getElementById(`reveal-${secretId}`);
+                    if (activeReveal) {
+                        activeReveal.style.display = 'block';
+                        // Trigger CSS reflow and transition
+                        setTimeout(() => {
+                            activeReveal.classList.add('show');
+                        }, 50);
+                    }
+                });
+            });
+            
+            // Audio Feedback function for clicks
+            function playTapChime() {
+                try {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    const ctx = new AudioContextClass();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    
+                    osc.type = 'sine';
+                    // Clean harmonic tone (E5 or similar)
+                    osc.frequency.setValueAtTime(659.25, ctx.currentTime);
+                    
+                    gain.gain.setValueAtTime(0, ctx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                    
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.3);
+                } catch(e) {}
+            }
+            
+            // Make return button fade out page smoothly when clicked
+            const returnBtn = document.getElementById('return-btn');
+            if (returnBtn) {
+                returnBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    document.body.style.opacity = '0';
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 800);
+                });
+            }
+
+            // Surprise Video Modal Logic
+            const surpriseBtn = document.getElementById('surprise-btn');
+            const videoModal = document.getElementById('video-modal');
+            const videoModalClose = document.getElementById('video-modal-close');
+            const surpriseVideo = document.getElementById('surprise-video');
+
+            if (surpriseBtn && videoModal && surpriseVideo) {
+                surpriseBtn.addEventListener('click', () => {
+                    videoModal.classList.add('active');
+                    playTapChime();
+                    surpriseVideo.play();
+                });
+
+                const closeVideoModal = () => {
+                    videoModal.classList.remove('active');
+                    surpriseVideo.pause();
+                    surpriseVideo.currentTime = 0;
+                };
+
+                if (videoModalClose) {
+                    videoModalClose.addEventListener('click', closeVideoModal);
+                }
+
+                // Close on click outside
+                videoModal.addEventListener('click', (e) => {
+                    if (e.target === videoModal) {
+                        closeVideoModal();
+                    }
+                });
+            }
+        });
+    </script>
+
+    <!-- Surprise Video Lightbox Modal -->
+    <div class="video-modal-overlay" id="video-modal">
+        <div class="video-modal-card">
+            <button class="video-modal-close" id="video-modal-close" aria-label="Close video">&times;</button>
+            <div class="video-modal-header">
+                <h3>🎬 Oyindamola's Birthday Musical Video</h3>
+                <p>A special music video by Best After Mum (Mariam)</p>
+            </div>
+            <div class="video-wrapper">
+                <video id="surprise-video" controls playsinline>
+                    <source src="oyindamola_milestone.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
